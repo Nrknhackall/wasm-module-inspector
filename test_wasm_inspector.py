@@ -53,6 +53,17 @@ class WasmInspectorTests(unittest.TestCase):
     def test_data_count_order_exception(self):
         self.assertEqual(inspect(PREAMBLE + section(12) + section(10) + section(11))[1], [])
 
+    def test_tag_section_is_named_and_ordered(self):
+        report, errors = inspect(PREAMBLE + section(5) + section(13) + section(6))
+        self.assertEqual(errors, [])
+        self.assertEqual(report["sections"][1]["name"], "tag")
+
+    def test_duplicate_and_out_of_order_tag_sections(self):
+        duplicate_errors = inspect(PREAMBLE + section(13) + section(13))[1]
+        self.assertTrue(any("duplicate tag" in error for error in duplicate_errors))
+        order_errors = inspect(PREAMBLE + section(13) + section(5))[1]
+        self.assertTrue(any("memory section appears out of order" in error for error in order_errors))
+
     def test_cli_json_and_missing_file(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "module.wasm"
