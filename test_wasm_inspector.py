@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from wasm_inspector import MAGIC, inspect, main
+from wasm_inspector import MAGIC, inspect, main, uleb
 
 
 PREAMBLE = MAGIC + (1).to_bytes(4, "little")
@@ -15,6 +15,20 @@ def section(section_id, payload=b""):
 
 
 class WasmInspectorTests(unittest.TestCase):
+    def test_uleb128_boundary_values(self):
+        self.assertEqual(uleb(b"\x00", 0), (0, 1))
+        self.assertEqual(uleb(b"\xff\xff\xff\xff\x0f", 0), (0xFFFFFFFF, 5))
+
+    def test_uleb128_rejects_truncated_and_oversized_values(self):
+        for encoded in (b"\x80", b"\x80\x80\x80\x80\x80", b"\xff\xff\xff\xff\x10"):
+            with self.subTest(encoded=encoded.hex()):
+                with self.assertRaises(ValueError):
+                    uleb(encoded, 0)
+
+    def test_truncated_section_length_reports_error(self):
+        _, errors = inspect(PREAMBLE + b"\x01\x80")
+        self.assertTrue(any("truncated unsigned LEB128" in error for error in errors))
+
     def test_empty_module(self):
         report, errors = inspect(PREAMBLE)
         self.assertEqual(errors, [])
