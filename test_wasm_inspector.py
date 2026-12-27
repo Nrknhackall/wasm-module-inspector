@@ -64,6 +64,13 @@ class WasmInspectorTests(unittest.TestCase):
         order_errors = inspect(PREAMBLE + section(13) + section(5))[1]
         self.assertTrue(any("memory section appears out of order" in error for error in order_errors))
 
+    def test_unknown_section_ids_are_reported_as_errors(self):
+        for section_id in (14, 255):
+            with self.subTest(section_id=section_id):
+                report, errors = inspect(PREAMBLE + section(section_id))
+                self.assertEqual(report["sections"][0]["name"], f"unknown_{section_id}")
+                self.assertTrue(any(f"unknown section id {section_id}" in error for error in errors))
+
     def test_cli_json_and_missing_file(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "module.wasm"

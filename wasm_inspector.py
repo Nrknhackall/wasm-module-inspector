@@ -82,6 +82,8 @@ def inspect(data: bytes) -> tuple[dict[str, object] | None, list[str]]:
             errors.append(f"section at byte {section_offset} declares {length} payload bytes beyond end of file")
             break
         name = SECTION_NAMES.get(section_id, f"unknown_{section_id}")
+        if section_id not in SECTION_NAMES:
+            errors.append(f"unknown section id {section_id} at byte {section_offset}")
         if section_id in SECTION_NAMES and section_id != 0:
             if section_id in seen:
                 errors.append(f"duplicate {name} section at byte {section_offset}")
