@@ -13,7 +13,7 @@ python wasm_inspector.py module.wasm
 python wasm_inspector.py module.wasm --json
 ```
 
-Checks the `\0asm` preamble, version 1, unsigned LEB128 section lengths, section bounds, duplicate/order of recognized core sections, and UTF-8 custom-section names. It understands the data-count section's special ordering before code/data. Exit codes: 0 valid structure, 1 findings, 2 unreadable file.
+Checks the `\0asm` preamble, version 1, unsigned LEB128 section lengths, section bounds, known section IDs, duplicate/order of recognized core sections, and UTF-8 custom-section names. It understands the data-count section's special ordering before code/data. Exit codes: 0 valid structure, 1 findings, 2 unreadable file.
 
 ## Tests
 
